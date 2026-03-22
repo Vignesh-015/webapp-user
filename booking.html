@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Parking — ParkEdge</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.js" crossorigin></script>
+  <style>
+    /* Small helpers in case your styles.css misses them */
+    .hidden {
+      display: none;
+    }
+
+    .state {
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .state.available {
+      background: #2ecc71;
+      color: #fff;
+    }
+
+    .state.filled {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .state.reserved {
+      background: #f39c12;
+      color: #fff;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 10px;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .06)
+    }
+
+    .topbar #userInfo {
+      margin-right: auto;
+      padding-left: 12px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 18px auto;
+      padding: 16px
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .slot {
+      background: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .04);
+      text-align: center
+    }
+
+    .slotLabel {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 8px
+    }
+
+    .btn.small {
+      padding: 6px 8px;
+      font-size: 13px
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor-aura"></div>
+  <div id="splash" class="splash-screen">
+    <div class="splash-logo">Park<span>Edge</span></div>
+    <div class="splash-tagline">Intelligence in every slot</div>
+  </div>
+
+  <div class="app-container">
+    <header>
+      <div class="logo">Park<span>Edge</span></div>
+      <div class="user-info">
+        <span id="userInfo">Hi, --</span>
+        <a class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;" href="mybooking.html">My
+          Bookings</a>
+        <button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;"
+          id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="stats-grid" style="margin-top: 2rem;">
+        <div class="glass-card stat-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+          <div style="background: var(--primary); color: white; padding: 10px; border-radius: 12px;"><i
+              data-lucide="map-pin"></i></div>
+          <div>
+            <h4 style="margin:0;">Active Lot</h4>
+            <div class="value" id="disp-lot" style="font-size: 1.1rem; font-weight: 700;">Not Selected</div>
+          </div>
+        </div>
+        <div class="glass-card stat-card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+          <div style="background: var(--accent); color: white; padding: 10px; border-radius: 12px;"><i
+              data-lucide="layout"></i></div>
+          <div>
+            <h4 style="margin:0;">Selected Slot</h4>
+            <div class="value" id="disp-slot" style="font-size: 1.1rem; font-weight: 700;">None</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem; margin-top: 2rem;">
+        <div class="content">
+          <div class="glass-card" style="padding: 2rem; margin-bottom: 2rem;">
+            <h3 style="display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="building-2"></i> Select
+              Destination</h3>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+              <select id="lotSelect" style="flex: 1; border-radius: 12px; padding: 1rem;">
+                <option value="sairam">Sairam Engineering College</option>
+                <option value="marina">Marina Mall</option>
+                <option value="spencer">Spencer Plaza</option>
+              </select>
+              <button class="btn btn-primary" id="loadLot" style="padding: 0 2rem; border-radius: 12px;">Load
+                Map</button>
+            </div>
+          </div>
+
+          <!-- Interactive Web Map Card -->
+          <div class="glass-card map-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <h3 style="margin:0; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="map"></i>
+                Interactive Navigator</h3>
+              <span
+                style="font-size: 0.75rem; color: var(--accent); background: rgba(34, 211, 238, 0.1); padding: 4px 8px; border-radius: 4px;">TAP
+                MARKER TO SELECT</span>
+            </div>
+            <div id="map"></div>
+          </div>
+
+          <div id="lotView" class="glass-card hidden" style="padding: 2rem;">
+            <h3 id="lotTitle" style="margin-bottom: 2rem;">Parking Layout</h3>
+
+            <div class="slots-container" id="slotsGrid"
+              style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; background: #334155; padding: 2rem; border-radius: 16px;">
+              <div class="parking-slot" id="slot1"
+                style="height: 220px; border: 2px dashed #94a3b8; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <div
+                  style="font-size: 0.75rem; font-weight: 800; color: #94a3b8; position: absolute; top: 10px; left: 10px;">
+                  SLOT 01</div>
+                <img src="https://cdn-icons-png.flaticon.com/512/3085/3085330.png" class="car-icon"
+                  style="filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));" />
+                <div class="status-badge" id="state1" style="position: absolute; bottom: 10px;">—</div>
+              </div>
+              <div class="parking-slot" id="slot2"
+                style="height: 220px; border: 2px dashed #94a3b8; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <div
+                  style="font-size: 0.75rem; font-weight: 800; color: #94a3b8; position: absolute; top: 10px; left: 10px;">
+                  SLOT 02</div>
+                <img src="https://cdn-icons-png.flaticon.com/512/3085/3085330.png" class="car-icon"
+                  style="filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));" />
+                <div class="status-badge" id="state2" style="position: absolute; bottom: 10px;">—</div>
+              </div>
+              <div class="parking-slot" id="slot3"
+                style="height: 220px; border: 2px dashed #94a3b8; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <div
+                  style="font-size: 0.75rem; font-weight: 800; color: #94a3b8; position: absolute; top: 10px; left: 10px;">
+                  SLOT 03</div>
+                <img src="https://cdn-icons-png.flaticon.com/512/3085/3085330.png" class="car-icon"
+                  style="filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));" />
+                <div class="status-badge" id="state3" style="position: absolute; bottom: 10px;">—</div>
+              </div>
+              <div class="parking-slot" id="slot4"
+                style="height: 220px; border: 2px dashed #94a3b8; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <div
+                  style="font-size: 0.75rem; font-weight: 800; color: #94a3b8; position: absolute; top: 10px; left: 10px;">
+                  SLOT 04</div>
+                <img src="https://cdn-icons-png.flaticon.com/512/3085/3085330.png" class="car-icon"
+                  style="filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));" />
+                <div class="status-badge" id="state4" style="position: absolute; bottom: 10px;">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar">
+          <div class="glass-card" style="padding: 2rem;">
+            <h3 style="display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="calendar-check"></i> Secure
+              Reserve</h3>
+            <form style="margin-top: 1.5rem;">
+              <label>
+                Preferred Slot
+                <select id="slotSelectBooking" style="border-radius: 10px;">
+                  <option value="S1">Slot 01</option>
+                  <option value="S2">Slot 02</option>
+                  <option value="S3">Slot 03</option>
+                  <option value="S4">Slot 04</option>
+                </select>
+              </label>
+
+              <label>
+                Duration
+                <select id="duration" style="border-radius: 10px;">
+                  <option value="30">30 mins — ₹25</option>
+                  <option value="60">1 hour — ₹50</option>
+                  <option value="120">2 hours — ₹100</option>
+                  <option value="180">3 hours — ₹150</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-primary" id="confirmBooking"
+                style="width: 100%; padding: 1rem; border-radius: 12px; margin-top: 1rem; font-weight: 700;">Confirm
+                Booking</button>
+            </form>
+          </div>
+
+          <div class="glass-card" style="padding: 1.5rem; margin-top: 2rem;">
+            <h4
+              style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; text-transform: uppercase; color: #94a3b8; margin-bottom: 1rem;">
+              <i data-lucide="terminal" size="14"></i> System Terminal
+            </h4>
+            <div id="terminal" class="terminal-window">
+              <div class="terminal-line"><span class="terminal-time">[16:08:12]</span> <span
+                  class="terminal-msg">SYSTEM_INIT: SUCCESS</span></div>
+              <div class="terminal-line"><span class="terminal-time">[16:08:13]</span> <span
+                  class="terminal-msg">GEO_LINK: ESTABLISHED</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <!-- Firebase v9 compat (keep consistent with other pages) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <!-- Your shared app.js must initialize firebase.initializeApp(firebaseConfig) -->
+    <script src="app.js"></script>
+    <script>
+      (function () {
+        const db = firebase.database();
+        const user = JSON.parse(localStorage.getItem('park_user') || 'null');
+        if (!user) {
+          window.location = 'login.html';
+          return;
+        }
+
+        // --- SPLASH & AURA ---
+        window.addEventListener('load', () => {
+          setTimeout(() => document.getElementById('splash')?.classList.add('hidden'), 2000);
+        });
+
+        const aura = document.getElementById('cursor-aura');
+        document.addEventListener('mousemove', (e) => {
+          aura.style.left = e.clientX + 'px';
+          aura.style.top = e.clientY + 'px';
+        });
+
+        // --- TERMINAL LOGGING ---
+        const terminal = document.getElementById('terminal');
+        function logToTerminal(msg) {
+          const time = new Date().toLocaleTimeString([], { hour12: false });
+          const line = document.createElement('div');
+          line.className = 'terminal-line';
+          line.innerHTML = `<span class="terminal-time">[${time}]</span> <span class="terminal-msg">${msg}</span>`;
+          terminal.prepend(line);
+          if (terminal.children.length > 20) terminal.lastChild.remove();
+        }
+
+        document.getElementById('userInfo').innerText = `Hi, ${user.name} (${user.vehicle})`;
+        document.getElementById('logoutBtn').onclick = () => {
+          localStorage.removeItem('park_user');
+          window.location = 'index.html';
+        };
+
+        const lotMap = {
+          sairam: 'sairam_college_parking',
+          marina: 'marina_parking',
+          spencer: 'spencer_parking'
+        };
+
+        let liveListener = null;
+        let prevSlotData = {};
+
+        // --- SLOT LOCK DISPLAY & UPDATES ---
+        let currentLocks = {};
+
+        function interpret(v, slotKey, locks) {
+          if (v == 1) return { text: 'Filled', cls: 'filled' };
+          if (locks && locks[slotKey]) return { text: 'Reserved', cls: 'reserved' };
+          if (v == 0) return { text: 'Available', cls: 'available' };
+          return { text: '—', cls: '' };
+        }
+
+        function updateSlotUI(lotId, statusData, locksData) {
+          for (let i = 1; i <= 4; i++) {
+            const slotKey = 'S' + i;
+            const statusKey = 'slot' + i;
+            const val = statusData[statusKey];
+            const el = document.getElementById('state' + i);
+            const parent = document.getElementById('slot' + i);
+            const r = interpret(val, slotKey, locksData);
+
+            // Only spark if status or lock state actually changed
+            const stateIdentifier = `${val}_${locksData && locksData[slotKey] ? 'L' : 'U'}`;
+            if (prevSlotData[statusKey] !== undefined && prevSlotData[statusKey] !== stateIdentifier) {
+              parent.classList.add('spark-active');
+              setTimeout(() => parent.classList.remove('spark-active'), 1000);
+              logToTerminal(`SENSOR_UPDATE: Slot ${i} is now ${r.text.toUpperCase()}`);
+            }
+
+            el.innerText = r.text;
+            el.className = 'state ' + r.cls;
+            parent.className = 'parking-slot ' + r.cls;
+            prevSlotData[statusKey] = stateIdentifier;
+          }
+        }
+
+        document.getElementById('loadLot').addEventListener('click', () => {
+          const sel = document.getElementById('lotSelect').value;
+          const lotId = lotMap[sel];
+          if (!lotId) return;
+
+          logToTerminal(`GEO_LINK: Switching to ${sel.toUpperCase()}`);
+          document.getElementById('lotView').classList.remove('hidden');
+          document.getElementById('lotTitle').innerText = document.getElementById('lotSelect').selectedOptions[0].text;
+          document.getElementById('disp-lot').innerText = document.getElementById('lotSelect').selectedOptions[0].text;
+
+          if (liveListener) liveListener.off();
+          if (window.locksListener) window.locksListener.off();
+
+          const statusRef = db.ref('slot_status/' + lotId);
+          const locksRef = db.ref('slot_locks/' + lotId);
+          liveListener = statusRef;
+          window.locksListener = locksRef;
+
+          // Listen to both status and locks
+          statusRef.on('value', snap => {
+            const statusData = snap.val() || {};
+            locksRef.once('value').then(lockSnap => {
+              currentLocks = lockSnap.val() || {};
+              updateSlotUI(lotId, statusData, currentLocks);
+            });
+          });
+
+          locksRef.on('value', snap => {
+            currentLocks = snap.val() || {};
+            statusRef.once('value').then(statusSnap => {
+              const statusData = statusSnap.val() || {};
+              updateSlotUI(lotId, statusData, currentLocks);
+            });
+          });
+
+          document.getElementById('lotView').dataset.lotId = lotId;
+        });
+
+        // Auto-unlock background process (5 mins)
+        setInterval(async () => {
+          const locksRoot = await db.ref("slot_locks").once("value");
+          const now = Date.now();
+          locksRoot.forEach(lotSnap => {
+            lotSnap.forEach(slotSnap => {
+              const data = slotSnap.val();
+              if (now - data.timestamp > 300000) { // 5 minutes
+                slotSnap.ref.remove();
+                logToTerminal(`SYSTEM: Expired lock released on ${lotSnap.key}/${slotSnap.key}`);
+              }
+            });
+          });
+        }, 60000); // Check every minute
+
+        document.getElementById('confirmBooking').addEventListener('click', async () => {
+          const lotId = document.getElementById('lotView').dataset.lotId;
+          if (!lotId) {
+            logToTerminal(`ERROR: No lot selected`);
+            return alert('Please load a parking lot first.');
+          }
+
+          const slotKey = document.getElementById('slotSelectBooking').value;
+          const slotIndex = slotKey.substring(1);
+          const duration = parseInt(document.getElementById('duration').value);
+          const price = Math.round((duration / 60) * 50);
+
+          logToTerminal(`PENDING: Requesting Slot ${slotKey}...`);
+
+          // 1. Check HARD status (from sensor)
+          const statusSnap = await db.ref(`slot_status/${lotId}/slot${slotIndex}`).once('value');
+          if (statusSnap.val() !== 0) {
+            logToTerminal(`ERROR: Slot ${slotKey} is occupied`);
+            return alert('This slot is already occupied.');
+          }
+
+          // 2. Check SOFT lock (from other users)
+          const lockRef = db.ref(`slot_locks/${lotId}/${slotKey}`);
+          const lockSnap = await lockRef.once("value");
+          if (lockSnap.exists() && lockSnap.val().lockedBy !== user.username) {
+            logToTerminal(`ERROR: Slot ${slotKey} is being booked`);
+            return alert("This slot is currently being booked by another user. Try again in 5 mins.");
+          }
+
+          // 3. APPLY LOCK
+          logToTerminal(`LOCKING: Securing slot for 5 minutes...`);
+          await lockRef.set({
+            lockedBy: user.username,
+            timestamp: Date.now()
+          });
+
+          logToTerminal(`PAYMENT: Initiating payment for ₹${price}...`);
+
+          try {
+            /* CREATE ORDER */
+            const orderRes = await fetch("http://localhost:5000/create-order", {
+              method: "POST",
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ amount: price })
+            });
+
+            if (!orderRes.ok) throw new Error("Failed to create order");
+            const order = await orderRes.json();
+
+            const options = {
+              key: "rzp_live_SOexkv1hAx5mJG",
+              amount: order.amount,
+              currency: "INR",
+              name: "ParkEdge",
+              description: "Parking Slot Booking",
+              order_id: order.id,
+              handler: async function (response) {
+                logToTerminal(`VERIFYING: Processing payment details...`);
+
+                /* VERIFY PAYMENT */
+                const verify = await fetch("http://localhost:5000/verify-payment", {
+                  method: "POST",
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(response)
+                });
+
+                const result = await verify.json();
+
+                if (result.success) {
+                  logToTerminal(`SUCCESS: Payment Verified. Finalizing Booking...`);
+                  
+                  // REMOVE LOCK BEFORE FINAL BOOKING
+                  await lockRef.remove();
+
+                  const reservationId = "RES_" + Date.now();
+                  await db.ref(`slots/${lotId}/reservations/${slotKey}`).set({
+                    reservationId,
+                    username: encodeURIComponent(user.username),
+                    vehicle: user.vehicle,
+                    createdAt: Date.now(),
+                    duration: duration
+                  });
+
+                  await db.ref('bookings/' + encodeURIComponent(user.username)).push({
+                    lotId: lotId,
+                    slot: slotKey,
+                    duration: duration,
+                    price: price,
+                    status: "confirmed",
+                    reservationId: reservationId,
+                    paymentId: response.razorpay_payment_id,
+                    createdAt: Date.now(),
+                    vehicle: user.vehicle
+                  });
+
+                  logToTerminal(`BOOKING_COMPLETE: Reference ${reservationId}`);
+                  alert("Payment successful! Slot reserved.");
+                  window.location = "mybooking.html";
+                } else {
+                  logToTerminal(`ERROR: Payment verification failed`);
+                  await lockRef.remove(); // Release lock on failure
+                  alert("Payment verification failed");
+                }
+              },
+              prefill: {
+                name: user.name,
+                contact: user.mobile
+              },
+              theme: { color: "#6366f1" },
+              modal: {
+                ondismiss: async function () {
+                  logToTerminal(`CANCELLED: Releasing slot lock...`);
+                  await lockRef.remove();
+                }
+              }
+            };
+
+            const rzp = new Razorpay(options);
+
+            rzp.on('payment.failed', async function (response) {
+              logToTerminal(`FAILED: Payment failed. Releasing slot...`);
+              await lockRef.remove();
+            });
+
+            rzp.open();
+
+          } catch (error) {
+            console.error("Razorpay Error:", error);
+            logToTerminal(`ERROR: Payment system unavailable`);
+            await lockRef.remove(); // Safety unlock
+            alert("Payment system error. Please try again later.");
+          }
+        });
+
+        document.getElementById('slotSelectBooking').onchange = (e) => {
+          document.getElementById('disp-slot').innerText = e.target.value;
+        };
+
+        // --- MAP SYSTEM ---
+        const map = L.map('map', { zoomControl: false }).setView([12.97, 80.15], 11);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+
+        const parkingLots = [
+          { id: 'sairam', name: 'Sairam Engineering College', lat: 12.9602, lng: 80.0573 },
+          { id: 'marina', name: 'Marina Mall', lat: 12.8306, lng: 80.2212 },
+          { id: 'spencer', name: 'Spencer Plaza', lat: 13.0637, lng: 80.2604 }
+        ];
+
+        parkingLots.forEach(lot => {
+          L.marker([lot.lat, lot.lng]).addTo(map).bindPopup(`
+            <div style="text-align:center;">
+              <b style="color:#0f172a;">${lot.name}</b><br>
+              <button class="btn btn-primary" style="margin-top:10px; padding:5px 10px; font-size:12px;" onclick="selectFromMap('${lot.id}')">Select Lot</button>
+            </div>
+          `);
+        });
+
+        window.selectFromMap = (id) => {
+          document.getElementById('lotSelect').value = id;
+          document.getElementById('loadLot').click();
+          document.getElementById('lotView').scrollIntoView({ behavior: 'smooth' });
+          const l = parkingLots.find(x => x.id === id);
+          map.flyTo([l.lat, l.lng], 15);
+        };
+
+        lucide.createIcons();
+      })();
+    </script>
+
+</body>
+
+</html>

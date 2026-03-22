@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verification Ticket — ParkEdge</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.js" crossorigin></script>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .ticket-container {
+      max-width: 450px;
+      width: 100%;
+      animation: fadeIn 0.8s ease-out;
+    }
+    #loading {
+      text-align: center;
+      padding: 3rem;
+    }
+    .error-card {
+      text-align: center;
+      padding: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor-aura"></div>
+  
+  <div class="ticket-container">
+    <div id="loading" class="glass-card">
+      <div class="glow-indicator" style="margin: 0 auto 1.5rem;"></div>
+      <h3>Verifying Ticket...</h3>
+      <p style="font-size: 0.8rem;">Accessing secure database</p>
+    </div>
+
+    <div id="content" class="hidden">
+      <!-- Digital Pass injected here -->
+    </div>
+
+    <div id="error" class="glass-card error-card hidden">
+      <i data-lucide="alert-circle" style="color: var(--danger); width: 48px; height: 48px; margin-bottom: 1rem;"></i>
+      <h3>Invalid Ticket</h3>
+      <p>This reservation ID could not be found or has expired.</p>
+      <a href="index.html" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Return to Home</a>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (async function() {
+      const params = new URLSearchParams(window.location.search);
+      const resId = params.get("res");
+      
+      const loadingEl = document.getElementById('loading');
+      const contentEl = document.getElementById('content');
+      const errorEl = document.getElementById('error');
+
+      // --- CURSOR AURA ---
+      const aura = document.getElementById('cursor-aura');
+      document.addEventListener('mousemove', (e) => {
+        aura.style.left = e.clientX + 'px';
+        aura.style.top = e.clientY + 'px';
+      });
+
+      if (!resId) {
+        loadingEl.classList.add('hidden');
+        errorEl.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      const db = firebase.database();
+      
+      try {
+        // Search through all users' bookings
+        const snap = await db.ref("bookings").once("value");
+        let foundBooking = null;
+        let ownerUsername = "";
+
+        snap.forEach(userSnap => {
+          userSnap.forEach(bookingSnap => {
+            const b = bookingSnap.val();
+            if (b.reservationId === resId) {
+              foundBooking = b;
+              ownerUsername = userSnap.key;
+            }
+          });
+        });
+
+        if (foundBooking) {
+          const statusColor = foundBooking.status === 'confirmed' ? 'var(--success)' : 'var(--warning)';
+          const b = foundBooking;
+          
+          contentEl.innerHTML = `
+            <div class="digital-pass">
+              <div class="pass-header" style="background: ${statusColor};">
+                <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-bottom: 0.5rem;">Verified Security Pass</div>
+                <h2 style="color: white; margin: 0; font-size: 1.5rem; letter-spacing: -0.5px;">ParkEdge Booking</h2>
+              </div>
+              <div class="pass-body" style="background: #ffffff; color: #0f172a;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                  <div>
+                    <label style="color: #64748b; font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">Vehicle</label>
+                    <div style="font-weight: 800; font-size: 1.2rem;">${b.vehicle}</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <label style="color: #64748b; font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">Slot ID</label>
+                    <div style="font-weight: 800; font-size: 1.2rem; color: var(--primary);">${b.slot}</div>
+                  </div>
+                  <div>
+                    <label style="color: #64748b; font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">Duration</label>
+                    <div style="font-weight: 600;">${b.duration} mins</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <label style="color: #64748b; font-size: 0.7rem; text-transform: uppercase; font-weight: 700;">Fee Status</label>
+                    <div style="font-weight: 600; color: var(--success);">PAID (₹${b.price})</div>
+                  </div>
+                </div>
+                
+                <div style="margin-top: 2rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: #64748b; font-size: 0.8rem;">Status</span>
+                    <b style="color: ${statusColor}; text-transform: uppercase; font-size: 0.8rem;">${b.status}</b>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #64748b; font-size: 0.8rem;">Ref ID</span>
+                    <span style="font-family: monospace; font-size: 0.8rem;">#${b.reservationId}</span>
+                  </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; text-align: center;">
+                   <div style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">Security System: Verified ✓</div>
+                </div>
+              </div>
+              <div class="pass-footer" style="background: #f1f5f9;">
+                <div style="font-size: 0.75rem; color: #64748b; font-weight: 600;">PARKEDGE SECURE AUTHENTICATION</div>
+              </div>
+            </div>
+          `;
+          
+          loadingEl.classList.add('hidden');
+          contentEl.classList.remove('hidden');
+        } else {
+          loadingEl.classList.add('hidden');
+          errorEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error(err);
+        loadingEl.classList.add('hidden');
+        errorEl.classList.remove('hidden');
+      }
+      
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

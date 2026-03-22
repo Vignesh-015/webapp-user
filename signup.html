@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sign up — ParkEdge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <div class="logo">Park<span>Edge</span></div>
+    </header>
+
+    <main>
+      <div class="card center" style="max-width: 520px;">
+        <h2>Join ParkEdge</h2>
+        <p>Create your account to start booking slots</p>
+
+        <form id="signupForm">
+          <label>
+            Full Name
+            <input id="name" type="text" placeholder="John Doe" autocomplete="name" required />
+          </label>
+
+          <label>
+            Mobile Number
+            <input id="mobile" type="tel" placeholder="+91 9876543210" autocomplete="tel" required />
+          </label>
+
+          <label>
+            Username
+            <input id="username" type="text" placeholder="johndoe123" autocomplete="username" required />
+          </label>
+
+          <label>
+            Vehicle Number
+            <input id="vehicle" type="text" placeholder="TN 01 AB 1234" autocomplete="off" required />
+          </label>
+
+          <label>
+            Password
+            <input id="password" type="password" placeholder="••••••••" autocomplete="new-password" required />
+          </label>
+
+          <button id="signupBtn" type="submit" class="btn btn-primary" style="margin-top: 1rem;">Create Account</button>
+        </form>
+
+        <p style="margin-top: 1.5rem; font-size: 0.875rem;">
+          Already have an account? <a href="login.html" style="color: var(--primary); font-weight: 600;">Sign in</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase compat SDK (same style as other pages) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Shared app.js (must initialize firebase.initializeApp(firebaseConfig)) -->
+  <script src="app.js"></script>
+
+  <script>
+    (function () {
+      const form = document.getElementById('signupForm');
+      const signupBtn = document.getElementById('signupBtn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        signupBtn.disabled = true;
+        signupBtn.textContent = 'Signing up...';
+
+        const name = (document.getElementById('name').value || '').trim();
+        const mobile = (document.getElementById('mobile').value || '').trim();
+        const usernameRaw = (document.getElementById('username').value || '');
+        const username = usernameRaw.trim();
+        const password = document.getElementById('password').value || '';
+        const vehicle = (document.getElementById('vehicle').value || '').trim();
+
+        // Basic validation
+        if (!username || !password) {
+          alert('Username and password are required.');
+          signupBtn.disabled = false;
+          signupBtn.textContent = 'Sign up';
+          return;
+        }
+
+        // Note: For production use Firebase Authentication instead of storing plaintext passwords.
+        try {
+          const db = firebase.database();
+          const safeKey = encodeURIComponent(username);
+
+          // Check if username exists
+          const snap = await db.ref('users/' + safeKey).once('value');
+          if (snap.exists()) {
+            alert('Username already exists. Choose another username.');
+            signupBtn.disabled = false;
+            signupBtn.textContent = 'Sign up';
+            return;
+          }
+
+          // Write user record
+          const userObj = {
+            username: username,
+            name: name,
+            mobile: mobile,
+            vehicle: vehicle,
+            password: password
+          };
+
+          await db.ref('users/' + safeKey).set(userObj);
+
+          alert('Signup successful. Please login.');
+          window.location.href = 'login.html';
+        } catch (err) {
+          console.error('Signup error:', err);
+          alert('Signup failed (see console).');
+        } finally {
+          signupBtn.disabled = false;
+          signupBtn.textContent = 'Sign up';
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

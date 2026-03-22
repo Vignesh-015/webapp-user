@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ParkEdge | Intelligent Parking Ecosystem</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.js"></script>
+</head>
+
+<body>
+  <div id="cursor-aura"></div>
+  <div id="splash" class="splash-screen">
+    <div class="splash-logo">Park<span>Edge</span></div>
+    <div class="splash-tagline">Intelligence in every slot</div>
+  </div>
+
+  <div class="app-container">
+    <header class="glass-header"
+      style="background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; padding: 1rem 5%;">
+      <div class="logo">
+        <i data-lucide="parking-circle" style="color: var(--accent); vertical-align: middle;"></i> Park<span>Edge</span>
+      </div>
+      <div class="nav">
+        <a href="login.html" class="btn btn-primary"
+          style="padding: 0.6rem 1.5rem; border-radius: 12px; font-weight: 600;">Sign In</a>
+      </div>
+    </header>
+
+    <main style="padding: 0 5%;">
+      <section class="hero-overlay"
+        style="margin-top: 2rem; padding: 6rem 3rem; text-align: center; color: white; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+        <h1 style="font-size: 3.5rem; font-weight: 900; line-height: 1.1; max-width: 800px; color: white;">Finding
+          Parking Has Never Been This <span style="color: var(--accent);">Elegant</span></h1>
+        <p style="font-size: 1.25rem; max-width: 600px; color: rgba(255,255,255,0.9);">Our AI-powered occupancy system
+          guides you to the nearest available slot in seconds.</p>
+        <div class="hero-btns" style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <a href="signup.html" class="btn btn-primary"
+            style="padding: 1rem 2.5rem; font-size: 1.1rem; background: var(--primary); color: white;">Get ParkEdge
+            Now</a>
+          <a href="#features" class="btn btn-outline"
+            style="padding: 1rem 2rem; border: 2px solid white; color: white;">Explore Features</a>
+        </div>
+      </section>
+
+      <section id="features" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin: 5rem 0;">
+        <div class="glass-card"
+          style="padding: 2.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+          <div
+            style="width: 60px; height: 60px; background: rgba(99, 102, 241, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
+            <i data-lucide="zap" size="32"></i>
+          </div>
+          <h3>Lightning Fast</h3>
+          <p>Real-time updates via Firebase edge computing ensure zero latency for slot discovery.</p>
+        </div>
+        <div class="glass-card"
+          style="padding: 2.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+          <div
+            style="width: 60px; height: 60px; background: rgba(34, 211, 238, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
+            <i data-lucide="shield-check" size="32"></i>
+          </div>
+          <h3>Secure Booking</h3>
+          <p>End-to-end encrypted vehicle verification for every reservation made.</p>
+        </div>
+        <div class="glass-card"
+          style="padding: 2.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+          <div
+            style="width: 60px; height: 60px; background: rgba(16, 185, 129, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--success);">
+            <i data-lucide="gauge" size="32"></i>
+          </div>
+          <h3>Live Analytics</h3>
+          <p>Detailed occupancy data and historical trends for smarter city planning.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer style="padding: 4rem; text-align: center; background: var(--secondary); color: white;">
+      <div class="logo" style="font-size: 1.25rem; margin-bottom: 1rem; color: white;">Park<span>Edge</span></div>
+      <p style="color: #94a3b8;">Transforming urban mobility, one slot at a time.</p>
+      <div style="margin-top: 2rem; font-size: 0.8rem; color: #64748b;">&copy; 2026 ParkEdge Technologies. Chennai,
+        India.</div>
+    </footer>
+  </div>
+  <script>
+    lucide.createIcons();
+
+    // Splash screen logic
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash');
+        splash.classList.add('hidden');
+      }, 2500); // 2.5 seconds of cinematic entry
+    });
+
+    const aura = document.getElementById('cursor-aura');
+    document.addEventListener('mousemove', (e) => {
+      aura.style.left = e.clientX + 'px';
+      aura.style.top = e.clientY + 'px';
+    });
+  </script>
+</body>
+
+</html>

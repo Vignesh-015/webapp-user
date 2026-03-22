@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Parking — Live Slots</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+
+<body class="noc-background">
+  <div id="cursor-aura"></div>
+  <div class="app-container">
+    <header class="glass-header"
+      style="background: rgba(30, 41, 59, 0.8); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 1rem 2rem;">
+      <div class="logo" style="color: white;">
+        <i data-lucide="activity" style="color: var(--accent);"></i>
+        Live<span>Monitor</span> <span
+          style="font-size: 0.75rem; border: 1px solid var(--accent); padding: 2px 6px; border-radius: 4px; color: var(--accent); margin-left: 8px;">STABLE</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 1.5rem;">
+        <div style="text-align: right;">
+          <div id="timestamp" style="font-size: 0.7rem; color: #94a3b8;">SYSTEM READY</div>
+          <div id="lot-id" style="font-weight: 700; color: var(--accent); font-size: 0.9rem;">SAIRAM_MAIN_LOT_01</div>
+        </div>
+        <div class="glow-indicator" style="background: var(--success);"></div>
+      </div>
+    </header>
+
+    <main style="max-width: 1400px; padding: 2rem;">
+      <div style="display: grid; grid-template-columns: 250px 1fr 300px; gap: 2rem;">
+
+        <!-- Left Column: Quick Stats -->
+        <div class="sidebar">
+          <div class="glass-card"
+            style="padding: 1.5rem; margin-bottom: 1.5rem; border-color: rgba(255,255,255,0.05); background: rgba(255,255,255,0.03);">
+            <h4 style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase;">Occupancy Load</h4>
+            <div style="font-size: 2.5rem; font-weight: 800; color: white; margin-top: 0.5rem;"><span
+                id="filled">0</span><span style="font-size: 1rem; color: #475569;">/</span><span id="capacity"
+                style="font-size: 1rem; color: #475569;">0</span></div>
+            <div
+              style="width: 100%; height: 6px; background: #334155; border-radius: 3px; margin-top: 1rem; overflow: hidden;">
+              <div id="loadBar"
+                style="width: 0%; height: 100%; background: var(--accent); transition: width 0.5s ease;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card"
+            style="padding: 1.5rem; border-color: rgba(255,255,255,0.05); background: rgba(255,255,255,0.03);">
+            <h4 style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase;">Sensor Array</h4>
+            <div style="margin-top: 1rem; font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: flex; justify-content: space-between;"><span>Active Nodes</span> <span
+                  style="color: var(--success);">04/04</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Network Latency</span> <span
+                  style="color: var(--accent);">12ms</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Power State</span> <span
+                  style="color: var(--success);">NOMINAL</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Column: Visualization -->
+        <div class="parking-floor" id="slotsGrid">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <h3 style="color: white; margin: 0; font-size: 1.125rem;">Live Matrix Visualization</h3>
+            <i data-lucide="layers" style="color: #475569;"></i>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+            <div class="parking-slot" id="slot1"
+              style="height: 200px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <div class="sensor-dot online"></div>
+              <div style="font-size: 0.6rem; color: #475569; letter-spacing: 2px;">NODE_S1</div>
+              <div class="slot-status" style="margin-top: 1rem;">--</div>
+            </div>
+            <div class="parking-slot" id="slot2"
+              style="height: 200px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <div class="sensor-dot online"></div>
+              <div style="font-size: 0.6rem; color: #475569; letter-spacing: 2px;">NODE_S2</div>
+              <div class="slot-status" style="margin-top: 1rem;">--</div>
+            </div>
+            <div class="parking-slot" id="slot3"
+              style="height: 200px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <div class="sensor-dot online"></div>
+              <div style="font-size: 0.6rem; color: #475569; letter-spacing: 2px;">NODE_S3</div>
+              <div class="slot-status" style="margin-top: 1rem;">--</div>
+            </div>
+            <div class="parking-slot" id="slot4"
+              style="height: 200px; background: rgba(15, 23, 42, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <div class="sensor-dot alert"></div>
+              <div style="font-size: 0.6rem; color: #475569; letter-spacing: 2px;">NODE_S4</div>
+              <div class="slot-status" style="margin-top: 1rem;">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Controls -->
+        <div class="controls-panel">
+          <div class="glass-card"
+            style="padding: 1.5rem; border-color: rgba(255,255,255,0.1); background: rgba(30, 41, 59, 0.5);">
+            <h3
+              style="color: white; font-size: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-lucide="settings"></i> NOC Controller
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <label style="color: #94a3b8; font-size: 0.75rem;">GATEWAY_ID</label>
+                <input id="lotInput" value="sairam_college_parking"
+                  style="background: #0f172a; border: 1px solid #334155; color: var(--accent); padding: 0.75rem; border-radius: 8px; font-family: monospace;" />
+              </div>
+              <button id="changeLotBtn" class="btn btn-primary"
+                style="width: 100%; padding: 0.75rem; border-radius: 8px; font-weight: 700;">CONNECT</button>
+
+              <div id="terminal" class="terminal-window" style="margin-top: 1rem; height: 150px;">
+                <div class="terminal-line"><span class="terminal-time">[SYS]</span> <span
+                    class="terminal-msg">MONITOR_ACTIVE</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      lucide.createIcons();
+
+      // Aura
+      const aura = document.getElementById('cursor-aura');
+      document.addEventListener('mousemove', (e) => {
+        aura.style.left = e.clientX + 'px';
+        aura.style.top = e.clientY + 'px';
+      });
+
+      // Terminal
+      const terminal = document.getElementById('terminal');
+      function logToTerminal(msg) {
+        const time = new Date().toLocaleTimeString([], { hour12: false });
+        const line = document.createElement('div');
+        line.className = 'terminal-line';
+        line.innerHTML = `<span class="terminal-time">[${time}]</span> <span class="terminal-msg">${msg}</span>`;
+        terminal.prepend(line);
+        if (terminal.children.length > 20) terminal.lastChild.remove();
+      }
+
+      // Update bar logic
+      setInterval(() => {
+        const f = document.getElementById('filled').innerText;
+        const c = document.getElementById('capacity').innerText;
+        if (c > 0 && c !== '--') {
+          const p = (f / c) * 100;
+          document.getElementById('loadBar').style.width = p + '%';
+          if (p > 80) document.getElementById('loadBar').style.background = 'var(--danger)';
+          else document.getElementById('loadBar').style.background = 'var(--accent)';
+        }
+      }, 1000);
+
+      // Track changes for logs
+      let prevFilled = null;
+      setInterval(() => {
+        const f = document.getElementById('filled').innerText;
+        if (f !== prevFilled && prevFilled !== null && f !== '--') {
+          logToTerminal(`OCCUPANCY_CHANGE: NEW_LOAD_${f}`);
+        }
+        prevFilled = f;
+      }, 2000);
+
+    })();
+  </script>
+</body>
+
+</html>

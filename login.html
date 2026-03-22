@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — ParkEdge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <div class="logo">Park<span>Edge</span></div>
+    </header>
+
+    <main>
+      <div class="card center">
+        <h2>Welcome Back</h2>
+        <p>Sign in to manage your bookings</p>
+
+        <form id="loginForm">
+          <label>
+            Username
+            <input id="username" type="text" placeholder="Enter your username" autocomplete="username" required />
+          </label>
+
+          <label>
+            Password
+            <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </label>
+
+          <button id="loginBtn" type="submit" class="btn btn-primary" style="margin-top: 1rem;">Sign In</button>
+        </form>
+
+        <p style="margin-top: 1.5rem; font-size: 0.875rem;">
+          Don't have an account? <a href="signup.html" style="color: var(--primary); font-weight: 600;">Sign up</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Firebase compat SDK (same style as slotstatus.html) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Your shared app.js (contains firebase.initializeApp(...)) -->
+  <script src="app.js"></script>
+
+  <script>
+    (function () {
+      // Elements
+      const loginForm = document.getElementById('loginForm');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const loginBtn = document.getElementById('loginBtn');
+
+      // Ensure firebase has been initialized in app.js
+      try {
+        if (!firebase || !firebase.database) {
+          console.error('Firebase not initialized. Check app.js / SDK.');
+        }
+      } catch (e) {
+        console.error('Firebase error', e);
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Checking...';
+
+        const usernameRaw = usernameInput.value || '';
+        const username = usernameRaw.trim();
+        const password = passwordInput.value || '';
+
+        if (!username || !password) {
+          alert('Enter username and password');
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Login';
+          return;
+        }
+
+        try {
+          const db = firebase.database();
+          const snap = await db.ref('users/' + encodeURIComponent(username)).once('value');
+
+          if (!snap.exists()) {
+            alert('User not found. Please sign up.');
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+            return;
+          }
+
+          const user = snap.val();
+
+          if (!user.password) {
+            alert('Account missing password field — contact admin.');
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+            return;
+          }
+
+          if (user.password !== password) {
+            alert('Incorrect password');
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Login';
+            return;
+          }
+
+          // Save current user in localStorage (simple session)
+          const sessionObj = {
+            username: user.username || username,
+            name: user.name || '',
+            vehicle: user.vehicle || '',
+            mobile: user.mobile || ''
+          };
+          localStorage.setItem('park_user', JSON.stringify(sessionObj));
+
+          // Redirect to booking page (or change to slotstatus.html if you want)
+          window.location.href = 'booking.html';
+        } catch (err) {
+          console.error('Login error:', err);
+          alert('Login failed (see console).');
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Login';
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

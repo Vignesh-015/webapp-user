@@ -1,0 +1,822 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+}
+
+:root {
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --primary-glow: rgba(99, 102, 241, 0.4);
+  --secondary: #0f172a;
+  --accent: #22d3ee;
+  --success: #10b981;
+  --danger: #f43f5e;
+  --warning: #fbbf24;
+  --bg-color: #0f172a;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --shadow-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(34, 211, 238, 0.15) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h1v1H0V0zm10 10h1v1h-1v-1z' fill='%236366f1' fill-opacity='0.05'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Luxury Animated Blur Blobs */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.05), transparent);
+  z-index: -1;
+  animation: moveBg 20s infinite alternate;
+}
+
+@keyframes moveBg {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+
+  100% {
+    transform: scale(1.2) translate(5%, 5%);
+  }
+}
+
+/* Dashboards & Monitoring */
+.noc-background {
+  background: radial-gradient(circle at top right, #1e293b, #0f172a);
+  background-attachment: fixed;
+  color: #f8fafc;
+}
+
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-premium);
+  border-radius: 20px;
+}
+
+.hero-overlay {
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&q=80&w=1920');
+  background-size: cover;
+  background-position: center;
+  border-radius: 24px;
+}
+
+/* Parking Visualization */
+.parking-slot {
+  position: relative;
+  overflow: hidden;
+  background: #f1f5f9;
+  border: 4px solid #cbd5e1;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.car-icon {
+  width: 120px;
+  height: auto;
+  opacity: 0;
+  transform: translateY(50px) rotate(-90deg);
+  transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.parking-slot.filled .car-icon {
+  opacity: 1;
+  transform: translateY(0) rotate(-90deg);
+}
+
+.parking-slot.available .status-badge {
+  box-shadow: 0 0 15px var(--success);
+}
+
+/* Splash Screen & Intro Animations */
+.splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), visibility 1s;
+}
+
+.splash-logo {
+  font-size: 4rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -2px;
+  opacity: 0;
+  transform: scale(0.8);
+  animation: logoReveal 1.2s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.splash-logo span {
+  color: var(--primary);
+}
+
+.splash-tagline {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: taglineReveal 1s forwards ease-out 0.8s;
+}
+
+.splash-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes logoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+    letter-spacing: 20px;
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    letter-spacing: -2px;
+  }
+}
+
+@keyframes taglineReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Layout */
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  border-radius: 24px;
+}
+
+header {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  /* Explicit white for visibility */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.5px;
+}
+
+.logo span {
+  color: var(--primary);
+  /* "Edge" will be Indigo */
+}
+
+main {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.card.center {
+  max-width: 450px;
+  margin: 4rem auto;
+  text-align: center;
+}
+
+/* Typography */
+h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--secondary);
+}
+
+h2 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--secondary);
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+p {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* Forms */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  text-align: left;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+input,
+select {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1e293b; /* Solid background to prevent blending */
+  color: white;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+select option {
+  background-color: #1e293b; /* Dark background for dropdown items */
+  color: white; /* White text for contrast */
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.75rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  text-decoration: none;
+  gap: 0.6rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px var(--primary-glow);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #0f172a;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.3);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  background: white;
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-premium);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Parking Slots UI */
+.slots-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.parking-slot {
+  position: relative;
+  height: 180px;
+  background: #f1f5f9;
+  border: 3px dashed #cbd5e1;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.parking-slot::before,
+.parking-slot::after {
+  content: '';
+  position: absolute;
+  background: #cbd5e1;
+}
+
+/* Road lines simulation */
+.parking-slot::before {
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 3px;
+}
+
+.parking-slot::after {
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  width: 3px;
+}
+
+.parking-slot.filled {
+  background: #fee2e2;
+  border-color: var(--danger);
+  border-style: solid;
+}
+
+.parking-slot.available {
+  background: #ecfdf5;
+  border-color: var(--success);
+  border-style: solid;
+}
+
+.parking-slot.reserved {
+  background: #fff7ed;
+  border-color: var(--warning);
+  border-style: solid;
+}
+
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-badge.available {
+  background: var(--success);
+  color: white;
+}
+
+.status-badge.filled {
+  background: var(--danger);
+  color: white;
+}
+
+.status-badge.reserved {
+  background: var(--warning);
+  color: white;
+}
+
+/* Dashboard Styles */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  border-left: 4px solid var(--primary);
+  box-shadow: var(--shadow-premium);
+  backdrop-filter: blur(10px);
+}
+
+.stat-card h4 {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.stat-card .value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+}
+
+/* User Controls */
+.topbar {
+  background: rgba(15, 23, 42, 0.8);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 500;
+}
+
+/* --- Living UI Enhancements --- */
+
+/* Global Noise Overlay */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  pointer-events: none;
+  z-index: 10000;
+}
+
+/* 1. Cursor Aura */
+#cursor-aura {
+  position: fixed;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.5s ease;
+}
+
+/* User Profile Hover Glow */
+.user-info {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 12px;
+  transition: var(--transition);
+}
+
+.user-info:hover {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+}
+
+/* 2. Command Terminal Improvements */
+.terminal-window {
+  background: rgba(10, 15, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  font-family: 'monospace';
+  font-size: 0.7rem;
+  color: #64748b;
+  padding: 1rem;
+  height: 180px;
+  overflow-y: auto;
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+  scrollbar-width: none;
+}
+
+.terminal-window::-webkit-scrollbar {
+  display: none;
+}
+
+.terminal-line {
+  margin-bottom: 6px;
+  border-left: 2px solid transparent;
+  padding-left: 8px;
+}
+
+.terminal-line:first-child {
+  border-left-color: var(--accent);
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.terminal-time {
+  color: var(--primary);
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.terminal-msg {
+  color: #cbd5e1;
+}
+
+/* 3. Slot Spark Animation */
+@keyframes slotSpark {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 30px 10px rgba(34, 211, 238, 0.4);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+  }
+}
+
+.spark-active {
+  animation: slotSpark 1s ease-out;
+}
+
+/* 4. Material Shimmer (Asphalt Look) */
+.parking-floor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Haptic Press Effect */
+.btn:active {
+  transform: scale(0.96) translateY(1px);
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Dashboards & Monitoring */
+.glow-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-glow);
+  animation: pulse 2s infinite;
+}
+
+/* Digital Pass / Ticket */
+.digital-pass {
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-premium);
+}
+
+.pass-header {
+  background: var(--primary);
+  color: white;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.pass-body {
+  padding: 2rem;
+  border-bottom: 2px dashed #e2e8f0;
+}
+
+.pass-footer {
+  padding: 1.5rem;
+  background: #f8fafc;
+  display: flex;
+  justify-content: center;
+}
+
+/* Real-time Bay visualization */
+.parking-floor {
+  background: #334155;
+  border: 10px solid #1e293b;
+  border-radius: 20px;
+  padding: 2rem;
+  position: relative;
+}
+
+.lane-divider {
+  border-top: 2px dashed rgba(255, 255, 255, 0.2);
+  margin: 4rem 0;
+}
+
+.sensor-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sensor-dot.online {
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+}
+
+.sensor-dot.alert {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+
+/* Compatibility with existing JS */
+.state.available,
+.slot-status.ok {
+  background: var(--success);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.state.filled,
+.slot-status.busy {
+  background: var(--danger);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.state.reserved {
+  background: var(--warning);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+/* Road lines simulation - updated for direct slot container */
+.parking-slot.filled::before,
+.parking-slot.filled::after {
+  background: var(--danger);
+}
+
+.parking-slot.available::before,
+.parking-slot.available::after {
+  background: var(--success);
+}
+
+.parking-slot.reserved::before,
+.parking-slot.reserved::after {
+  background: var(--warning);
+}
+
+/* Map Styles */
+#map {
+  height: 400px;
+  width: 100%;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-premium);
+  margin-top: 1rem;
+  z-index: 1;
+}
+
+.map-card {
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.leaflet-container {
+  background: #0f172a !important;
+}
+
+.custom-marker {
+  background: var(--primary);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50% 50% 50% 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-45deg);
+  border: 2px solid white;
+  box-shadow: 0 0 15px var(--primary-glow);
+}
+
+.custom-marker i {
+  transform: rotate(45deg);
+}
